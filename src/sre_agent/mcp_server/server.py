@@ -36,10 +36,18 @@ apps = client.AppsV1Api()
 version_api = client.VersionApi()
 
 # --------------------------------------------------------------------------- #
+# Helpers
+# --------------------------------------------------------------------------- #
+def _err(e: Exception) -> dict[str, Any]:
+    if isinstance(e, ApiException):
+        return {"error": f"Kubernetes API error {e.status}: {e.reason}"}
+    return {"error": f"{type(e).__name__}: {e}"}
+
+# --------------------------------------------------------------------------- #
 # Tools
 # --------------------------------------------------------------------------- #
 @mcp.tool()
-def get_cluter_info() -> dict[str, Any]:
+def get_cluster_info() -> dict[str, Any]:
     """High-level cluster summary: server version, node count/readiness,
     namespace count, pod counts by phase. Start here."""
     try:
@@ -61,8 +69,8 @@ def get_cluter_info() -> dict[str, Any]:
             "nodes_total": len(nodes),
             "nodes_ready": ready,
             "namespaces": len(ns),
-            "pod_total": len(pods),
-            "pods+by_phase": phases,
+            "pods_total": len(pods),
+            "pods_by_phase": phases,
         }
     except Exception as e:
         return _err(e)
