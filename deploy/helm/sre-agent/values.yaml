@@ -1,0 +1,31 @@
+image:
+  repository: sre-agent
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+openai:
+  # Use an existing Secret (recommended) with key OPENAI_API_KEY ...
+  existingSecret: ""
+  # ... or let the chart create one (don't commit real keys; use --set openai.apiKey=...)
+  apiKey: ""
+  model: gpt-4.1
+
+# Optional: restrict the agent to these namespaces. Empty = cluster-wide read access.
+rbac:
+  create: true
+
+serviceAccount:
+  create: true
+  name: ""
+
+maxLogLines: 500
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+nodeSelector: {}
+tolerations: []
