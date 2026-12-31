@@ -22,7 +22,7 @@ spec:
         - name: sre-agent
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          # CLI-first: the container idles; use `kubectl exec -it deploy/<name> -- sre-agent chat`
+          # CLI-first: the container idles; use `kubectl exec -it deploy/<name> -- sre-agent ask "..."`
           command: ["sleep", "infinity"]
           env:
             - name: SRE_AGENT_MODEL

@@ -4,3 +4,4 @@ __pycache__/
 .env
 dist/
 backup/
+values.local.yaml

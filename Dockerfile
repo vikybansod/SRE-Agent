@@ -14,5 +14,5 @@ RUN uv sync --frozen --no-dev
 ENV PATH="/app/.venv/bin:$PATH"
 USER 10001
 
-# CLI-first: the pod idles, you run the agent with `kubectl exec -it deploy/sre-agent -- sre-agent chat`
+# CLI-first: the pod idles, you run the agent with `kubectl exec -it deploy/sre-agent -- sre-agent ask "..."`
 CMD ["sleep", "infinity"]
