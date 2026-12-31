@@ -25,7 +25,7 @@ uv run sre-agent serve-mcp           # run only the MCP server (MCP Inspector, o
 
 Uses your current kubeconfig context (`KUBE_CONTEXT` to override). The answer goes to stdout. Tool calls are printed to stderr after the run finishes, so you can hide them with `2>$null`. The model comes from `SRE_AGENT_MODEL`, not a command-line flag.
 
-OpenAI platform tracing is switched off in the agent, so pod names and logs are not uploaded to the OpenAI dashboard. If the Langfuse keys are set, traces go to your Langfuse instead (install `langfuse` and `openinference-instrumentation-openai-agents`; see `uv add` in the Langfuse section).
+OpenAI platform tracing is switched off in the agent, so pod names and logs are not uploaded to the OpenAI dashboard. If the Langfuse keys are set, traces go to your Langfuse instead (install `langfuse` and `openinference-instrumentation-openai-agents`; see `uv add` in the Langfuse section). Each `ask` is one trace named `sre-agent ask`, tagged `sre-agent` and `model:<name>`, with your question as the trace input and the final answer as its output.
 
 Inspect the MCP server on its own with the MCP Inspector:
 

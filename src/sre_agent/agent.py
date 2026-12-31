@@ -8,15 +8,16 @@ import os
 import sys
 from collections.abc import Callable
 
-from agents import Agent, Runner, set_tracing_disabled
+from agents import Agent, Runner, function_tool
 from agents.mcp import MCPServerStdio
 
+from sre_agent import tracing
 from sre_agent.config import settings
 from sre_agent.prompts import SYSTEM_PROMPT
 
-# Traces would be uploaded to the OpenAI dashboard and contain pod names and logs.
-# Keep them off until Langfuse tracing is added.
-set_tracing_disabled(True)
+# Langfuse tracing if configured; otherwise tracing stays off (see tracing.py).
+# config is imported first so .env is loaded before this runs.
+tracing.setup()
 
 
 def _mcp_server() -> MCPServerStdio:
@@ -42,21 +43,27 @@ async def ask(
     on_tool_call(name, arguments) is called for each tool the agent used, after
     the run finishes.
     """
-    async with _mcp_server() as server:
-        agent = Agent(
-            name="SRE Agent",
-            instructions=SYSTEM_PROMPT,
-            model=settings.model,
-            mcp_servers=[server],
-        )
-        result = await Runner.run(agent, question, max_turns=settings.max_steps)
+    # One Langfuse trace per question: named, tagged, with the question as input
+    # and the final answer as output (no-op when tracing is off).
+    tags = ["sre-agent", f"model:{settings.model}"]
+    with tracing.run_trace("sre-agent ask", question, tags=tags) as run:
+        async with _mcp_server() as server:
+            agent = Agent(
+                name="SRE Agent",
+                instructions=SYSTEM_PROMPT,
+                model=settings.model,
+                mcp_servers=[server],
+            )
+            result = await Runner.run(agent, question, max_turns=settings.max_steps)
+        answer = str(result.final_output)
+        run.output = answer
 
     if on_tool_call:
         for item in result.new_items:
             if item.type == "tool_call_item":
                 on_tool_call(item.raw_item.name, item.raw_item.arguments)
 
-    return str(result.final_output)
+    return answer
 
 
 async def list_tools() -> list[tuple[str, str]]:

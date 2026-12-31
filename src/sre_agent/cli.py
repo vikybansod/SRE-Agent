@@ -5,7 +5,7 @@ import os
 
 import typer
 
-from sre_agent import agent
+from sre_agent import agent, tracing
 
 app = typer.Typer(help="Read-only SRE agent for Kubernetes.", no_args_is_help=True)
 
@@ -27,7 +27,10 @@ def ask(question: str = typer.Argument(..., help="What to investigate.")) -> Non
     def show(name: str, arguments: str) -> None:
         typer.echo(f"[tool] {name}({arguments})", err=True)
 
-    typer.echo(asyncio.run(agent.ask(question, on_tool_call=show)))
+    try:
+        typer.echo(asyncio.run(agent.ask(question, on_tool_call=show)))
+    finally:
+        tracing.flush()  # the CLI exits right away, so send buffered traces first
 
 
 @app.command()
